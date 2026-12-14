@@ -155,8 +155,8 @@ public class AccumulatorStackTests
         incremental.Refresh(game.Position);
         incremental.Apply(0, MakeMove(game, "e1d1"), game.Position);
 
-        game.MakeNullMoveUnchecked(out var nullDelta);
-        incremental.Apply(1, nullDelta, game.Position);
+        game.MakeNullMoveUnchecked();
+        incremental.Apply(1, MoveDelta.Empty, game.Position);
         await Assert.That(AreEqual(incremental[2], FromScratch(game.Position))).IsTrue();
 
         game.UndoMove();
@@ -392,8 +392,8 @@ public class AccumulatorStackTests
     {
         if (!game.IsInCheck())
         {
-            game.MakeNullMoveUnchecked(out var nullDelta);
-            visit(ply, nullDelta, "null move");
+            game.MakeNullMoveUnchecked();
+            visit(ply, MoveDelta.Empty, "null move");
             game.UndoMove();
         }
 
@@ -401,8 +401,8 @@ public class AccumulatorStackTests
         var moveCount = game.WriteLegalMoves(moves);
         for (var i = 0; i < moveCount; i++)
         {
-            game.MakeMoveUnchecked(moves[i], out var delta);
-            visit(ply, delta, Kind(moves[i]));
+            game.MakeMoveUnchecked(moves[i]);
+            visit(ply, MoveDelta.From(moves[i]), Kind(moves[i]));
             if (depth > 1)
             {
                 WalkTree(game, depth - 1, ply + 1, visit);
@@ -434,8 +434,8 @@ public class AccumulatorStackTests
             throw new InvalidOperationException($"Could not parse {uci} in {Fen.Format(game)}.");
         }
 
-        game.MakeMoveUnchecked(move, out var delta);
-        return delta;
+        game.MakeMoveUnchecked(move);
+        return MoveDelta.From(move);
     }
 
     private static bool AreEqual(in Accumulator left, in Accumulator right) =>

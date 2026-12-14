@@ -34,8 +34,7 @@ internal sealed class SearchTablebases
         }
 
         var rootMoves = new SyzygyRootMove[SyzygyTablebases.MaxRootMoves];
-        var tables = probing.Tables.ProbeRoot(root, root.HasRepeatedPosition(), probing.UseRule50, rootMoves, out var rootMoveCount);
-        if (tables == SyzygyRootTables.None)
+        if (!probing.Tables.TryProbeRoot(root, probing.UseRule50, rootMoves, out var rootMoveCount, out var tables))
         {
             return new SearchTablebases([], probing);
         }

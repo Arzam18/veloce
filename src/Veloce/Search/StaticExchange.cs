@@ -1,3 +1,4 @@
+using ChessLite;
 using ChessLite.Movement;
 using ChessLite.Primitives;
 using ChessLite.State;
@@ -40,7 +41,7 @@ internal static class StaticExchange
         var to = move.To;
         var occupied = position.AllPieces.ClearSquare(move.From).ClearSquare(move.CaptureSquare);
 
-        var whiteToMove = position.WhiteToMove;
+        var whiteToMove = position.SideToMove == PlayerColor.White;
         var result = 1;
         while (true)
         {

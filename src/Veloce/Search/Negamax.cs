@@ -105,13 +105,13 @@ internal sealed class Negamax
 
             var move = _ordering.PickNextRootMove(moves, losingCaptures, moves.Length, i, line.TableMove, line.DiversifiedMove);
             reporter?.ReportCurrentMove(line.Depth, move, line.Index + i + 1);
-            _game.MakeMoveUnchecked(move, out var delta);
+            _game.MakeMoveUnchecked(move);
             _plies.SetMoveLeadingTo(1, PieceTo.Of(move));
             var searchedPvWindow = searchedMoves == 0;
             int score;
             try
             {
-                _accumulators.Apply(0, delta, _game.Position);
+                _accumulators.Apply(0, MoveDelta.From(move), _game.Position);
                 var childDepth = GetChildDepth(line.Depth, _game.IsInCheck());
                 if (searchedPvWindow)
                 {
@@ -332,12 +332,12 @@ internal sealed class Negamax
                 continue;
             }
 
-            _game.MakeMoveUnchecked(move, out var delta);
+            _game.MakeMoveUnchecked(move);
             _plies.SetMoveLeadingTo(ply + 1, PieceTo.Of(move));
             int score;
             try
             {
-                _accumulators.Apply(ply, delta, _game.Position);
+                _accumulators.Apply(ply, MoveDelta.From(move), _game.Position);
                 var childDepth = GetChildDepth(depth, givesCheck || (extendTableMove && move == tableMove));
                 if (searchedMoves == 0)
                 {
@@ -414,11 +414,11 @@ internal sealed class Negamax
 
     internal int SearchAfterNullMove(int depth, int beta, int ply)
     {
-        _game.MakeNullMoveUnchecked(out var delta);
+        _game.MakeNullMoveUnchecked();
         _plies.SetMoveLeadingTo(ply + 1, PieceTo.None);
         try
         {
-            _accumulators.Apply(ply, delta, _game.Position);
+            _accumulators.Apply(ply, MoveDelta.Empty, _game.Position);
             return -Search(depth, -beta, -beta + 1, ply + 1, false);
         }
         finally
@@ -497,7 +497,7 @@ internal sealed class Negamax
     private static bool HasNonPawnMaterial(Game game)
     {
         var position = game.Position;
-        var pieces = position.WhiteToMove
+        var pieces = position.SideToMove == PlayerColor.White
             ? position.WhiteKnights | position.WhiteBishops | position.WhiteRooks | position.WhiteQueens
             : position.BlackKnights | position.BlackBishops | position.BlackRooks | position.BlackQueens;
 
@@ -571,11 +571,11 @@ internal sealed class Negamax
                 continue;
             }
 
-            _game.MakeMoveUnchecked(move, out var delta);
+            _game.MakeMoveUnchecked(move);
             int score;
             try
             {
-                _accumulators.Apply(ply, delta, _game.Position);
+                _accumulators.Apply(ply, MoveDelta.From(move), _game.Position);
                 score = -Quiescence(-beta, -alpha, ply + 1, qPly + 1);
             }
             finally

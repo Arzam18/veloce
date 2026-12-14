@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using ChessLite;
 using ChessLite.Movement;
 using ChessLite.Primitives;
 using ChessLite.State;
@@ -52,8 +53,9 @@ internal sealed class AccumulatorStack<TKernel>(Network network, int capacity)
     public int Evaluate(int ply, Position position)
     {
         ref readonly var entry = ref _entries[ply];
-        ref readonly var us = ref position.WhiteToMove ? ref entry.White : ref entry.Black;
-        ref readonly var them = ref position.WhiteToMove ? ref entry.Black : ref entry.White;
+        var whiteToMove = position.SideToMove == PlayerColor.White;
+        ref readonly var us = ref whiteToMove ? ref entry.White : ref entry.Black;
+        ref readonly var them = ref whiteToMove ? ref entry.Black : ref entry.White;
         ref readonly var bucket = ref network.GetOutputBucket(position.AllPieces.Count());
         var sum = TKernel.ScreluDot(us, bucket.UsWeights) + TKernel.ScreluDot(them, bucket.ThemWeights);
         var scaled = (sum / Network.QA + bucket.Bias) * Network.EvalScale / (Network.QA * Network.QB);

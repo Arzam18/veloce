@@ -1,3 +1,4 @@
+using ChessLite;
 using ChessLite.State;
 using Veloce.Engine;
 using Veloce.Search.Transposition;
@@ -41,6 +42,6 @@ internal sealed class PawnCorrectionHistory
 
     private static int GetIndex(Position position)
     {
-        return (position.WhiteToMove ? 0 : Size) + (int)(position.PawnKey & (Size - 1));
+        return (position.SideToMove == PlayerColor.White ? 0 : Size) + (int)(position.PawnKey & (Size - 1));
     }
 }

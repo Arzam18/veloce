@@ -348,7 +348,7 @@ public class SyzygySearchTests
     {
         using var tables = SyzygyTablebases.Load(ThreePieceTables);
         var rootMoves = new SyzygyRootMove[SyzygyTablebases.MaxRootMoves];
-        tables.ProbeRoot(new Game(Fen.Parse(fen)), hasRepeated: false, useRule50, rootMoves, out var count);
+        tables.TryProbeRoot(new Game(Fen.Parse(fen)), useRule50, rootMoves, out var count, out _);
         return rootMoves[..count].ToDictionary(rootMove => rootMove.Move.ToString(), rootMove => rootMove.Wdl);
     }
 

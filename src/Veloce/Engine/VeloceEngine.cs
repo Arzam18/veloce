@@ -101,7 +101,7 @@ public class VeloceEngine
         return (_game.Position.ToString(), Fen.Format(_game));
     }
 
-    public bool WhiteToMove => _game.Position.WhiteToMove;
+    public bool WhiteToMove => _game.Position.SideToMove == PlayerColor.White;
 
     public bool TryParseUciMove(ReadOnlySpan<char> uciMove, out Move move)
     {
