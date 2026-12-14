@@ -121,7 +121,7 @@ public class TranspositionTableTests
     {
         var table = new TranspositionTable();
         var game = new Game(Fen.Parse("4k3/P7/8/8/8/8/8/4K3 w - - 0 1"));
-        var moves = new Move[218];
+        var moves = new Move[Move.MaxLegalMoves];
         var moveCount = game.WriteLegalMoves(moves);
         var promotion = TestMoves.FindPromotion(moves, moveCount, PromotedPieceType.Knight);
         const ulong key = 0xDEAD_BEEF_0123_4567UL;

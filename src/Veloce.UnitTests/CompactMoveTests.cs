@@ -13,7 +13,7 @@ public class CompactMoveTests
     {
         var compactMove = new CompactMove(Move.NullMove);
 
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var matchedMove = compactMove.FindMatchingMove(moves, 0);
 
         await Assert.That(matchedMove).IsEqualTo(Move.NullMove);
@@ -23,7 +23,7 @@ public class CompactMoveTests
     public async Task FindMatchingMove_WhenMoveExists_ReturnsMatchingMove()
     {
         var game = new Game();
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = game.WriteLegalMoves(moves);
         var expectedMove = TestMoves.Find(moves, moveCount, "e2e4");
         var compactMove = new CompactMove(expectedMove);
@@ -37,7 +37,7 @@ public class CompactMoveTests
     public async Task FindMatchingMove_WhenPromotionExists_MatchesPromotionType()
     {
         var game = new Game(Fen.Parse("4k3/P7/8/8/8/8/8/4K3 w - - 0 1"));
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = game.WriteLegalMoves(moves);
         var expectedMove = TestMoves.FindPromotion(moves, moveCount, PromotedPieceType.Queen);
         var compactMove = new CompactMove(expectedMove);

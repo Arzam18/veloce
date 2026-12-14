@@ -106,7 +106,7 @@ public class GoCommandTests
             await session.StopAsync();
         }
 
-        Span<Move> legalMoves = stackalloc Move[218];
+        Span<Move> legalMoves = stackalloc Move[Move.MaxLegalMoves];
         var legalMoveCount = engine.WriteLegalMoves(legalMoves);
         var onlyLegalMove = legalMoves[0].ToString();
         var lines = transcript.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
@@ -356,7 +356,7 @@ public class GoCommandTests
 
     private static Move[] GeneratedMoves(VeloceEngine engine, string uciMoves)
     {
-        Span<Move> legalMoves = stackalloc Move[218];
+        Span<Move> legalMoves = stackalloc Move[Move.MaxLegalMoves];
         var legalMoveCount = engine.WriteLegalMoves(legalMoves);
         var moves = uciMoves.Split(' ');
         var generated = new Move[moves.Length];

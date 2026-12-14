@@ -108,7 +108,7 @@ internal sealed class SearchSession(
 
     private string FirstLegalMove()
     {
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         return engine.WriteLegalMoves(moves) > 0 ? UciFormatting.FormatMove(moves[0]) : "0000";
     }
 

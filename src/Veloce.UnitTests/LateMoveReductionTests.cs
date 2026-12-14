@@ -41,8 +41,8 @@ public class LateMoveReductionTests
     private static HashSet<Move> QuietMovesWithinTwoPlies(Game game)
     {
         var quiets = new HashSet<Move>();
-        Span<Move> moves = stackalloc Move[218];
-        Span<Move> replies = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
+        Span<Move> replies = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = game.WriteLegalMoves(moves);
         for (var i = 0; i < moveCount; i++)
         {

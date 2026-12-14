@@ -161,7 +161,7 @@ public class VeloceEngine
             return 1;
         }
 
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = _game.WriteLegalMoves(moves);
         long nodes = 0;
 
@@ -193,7 +193,7 @@ public class VeloceEngine
             return 1;
         }
 
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = _game.WriteLegalMoves(moves);
         if (depth == 1)
         {

@@ -11,7 +11,7 @@ public class MoveOrdererTests
     public async Task PickNextMove_OrdersWinningCaptureFirstAndLosingCaptureAfterQuietsWithMinimumHistory()
     {
         var game = new Game(Fen.Parse("4k3/8/2p5/3p4/4P3/8/8/3QK3 w - - 0 1"));
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = game.WriteLegalMoves(moves);
         Span<bool> losingCaptures = stackalloc bool[moveCount];
         StaticExchange.MarkLosingCaptures(game.Position, moves[..moveCount], losingCaptures);
@@ -75,7 +75,7 @@ public class MoveOrdererTests
     private static Move[] LegalMoves(string fen)
     {
         var game = new Game(Fen.Parse(fen));
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = game.WriteLegalMoves(moves);
         return moves[..moveCount].ToArray();
     }

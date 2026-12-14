@@ -978,7 +978,7 @@ public class VeloceEngineTests
 
     private static bool IsLegal(VeloceEngine engine, Move move)
     {
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var count = engine.WriteLegalMoves(moves);
 
         for (var i = 0; i < count; i++)
@@ -991,7 +991,7 @@ public class VeloceEngineTests
 
     private static int CountLegalMoves(VeloceEngine engine)
     {
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         return engine.WriteLegalMoves(moves);
     }
 

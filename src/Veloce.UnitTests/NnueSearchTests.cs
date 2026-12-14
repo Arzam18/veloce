@@ -123,7 +123,7 @@ public class NnueSearchTests
 
     private static bool HasCaptureOrCheckWithin(Game game, int plies)
     {
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         if (game.IsInCheck() || game.WriteLegalCaptures(moves) > 0)
         {
             return true;

@@ -262,7 +262,7 @@ internal sealed class Negamax
             depth--;
         }
 
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = _game.WriteLegalMoves(moves);
         if (moveCount == 0)
         {
@@ -511,7 +511,7 @@ internal sealed class Negamax
             return false;
         }
 
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         return game.WriteLegalMoves(moves) == 0;
     }
 
@@ -551,7 +551,7 @@ internal sealed class Negamax
             }
         }
 
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = inCheck ? _game.WriteLegalMoves(moves) : _game.WriteLegalCaptures(moves);
         if (moveCount == 0)
         {

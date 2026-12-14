@@ -8,7 +8,7 @@ internal static class TestMoves
 {
     public static Move Find(Game game, string uciMove)
     {
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = game.WriteLegalMoves(moves);
         return Find(moves, moveCount, uciMove);
     }

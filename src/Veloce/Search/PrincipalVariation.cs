@@ -21,7 +21,7 @@ internal static class PrincipalVariation
 
         try
         {
-            Span<Move> moves = stackalloc Move[218];
+            Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
             while (!game.IsSearchDraw(principalVariation.Count)
                 && principalVariation.Count < Negamax.MaxSearchPly
                 && seenKeys.Add(Negamax.GetTranspositionKey(game)))

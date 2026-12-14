@@ -32,7 +32,7 @@ internal sealed class RootMoves
 
     public static RootMoves? Generate(Game game, SearchLimits limits, SearchTablebases tablebases, int threadNumber)
     {
-        Span<Move> buffer = stackalloc Move[218];
+        Span<Move> buffer = stackalloc Move[Move.MaxLegalMoves];
         var legalMoves = buffer[..game.WriteLegalMoves(buffer)].ToArray();
         if (legalMoves.Length == 0)
         {

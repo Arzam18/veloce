@@ -397,7 +397,7 @@ public class AccumulatorStackTests
             game.UndoMove();
         }
 
-        Span<Move> moves = stackalloc Move[218];
+        Span<Move> moves = stackalloc Move[Move.MaxLegalMoves];
         var moveCount = game.WriteLegalMoves(moves);
         for (var i = 0; i < moveCount; i++)
         {
