@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
 using ChessLite;
 using Veloce.Evaluation.Nnue;
 using Nnue = Veloce.Evaluation.Nnue;
@@ -132,6 +133,32 @@ public readonly struct Vector128Kernel : IKernelTarget
         KernelOps<Nnue.Vector128Kernel>.ApplyAndEvaluate(stack, steps);
 }
 
+public readonly struct AdvSimdKernel : IKernelTarget
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static long IKernelTarget.ScreluDot(KernelWorkload workload) => KernelOps<Nnue.AdvSimdKernel>.ScreluDot(workload);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static void IKernelTarget.SubAdd(KernelWorkload workload) => KernelOps<Nnue.AdvSimdKernel>.SubAdd(workload);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static void IKernelTarget.SubSubAdd(KernelWorkload workload) => KernelOps<Nnue.AdvSimdKernel>.SubSubAdd(workload);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static void IKernelTarget.SubSubAddAdd(KernelWorkload workload) => KernelOps<Nnue.AdvSimdKernel>.SubSubAddAdd(workload);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static void IKernelTarget.UpdateRows(KernelWorkload workload, ReadOnlySpan<int> removed, ReadOnlySpan<int> added) =>
+        KernelOps<Nnue.AdvSimdKernel>.UpdateRows(workload, removed, added);
+
+    static object IKernelTarget.CreateStack(Network network, int capacity, Position root) =>
+        KernelOps<Nnue.AdvSimdKernel>.CreateStack(network, capacity, root);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static int IKernelTarget.ApplyAndEvaluate(object stack, ReadOnlySpan<MoveStep> steps) =>
+        KernelOps<Nnue.AdvSimdKernel>.ApplyAndEvaluate(stack, steps);
+}
+
 public readonly struct Vector256Kernel : IKernelTarget
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -189,6 +216,7 @@ internal static class SupportedKernels
     public static Type[] All =>
     [
         typeof(ScalarKernel),
+        .. AdvSimd.Arm64.IsSupported ? [typeof(AdvSimdKernel)] : Array.Empty<Type>(),
         .. Vector128.IsHardwareAccelerated ? [typeof(Vector128Kernel)] : Array.Empty<Type>(),
         .. Vector256.IsHardwareAccelerated ? [typeof(Vector256Kernel)] : Array.Empty<Type>(),
         .. Vector512.IsHardwareAccelerated ? [typeof(Vector512Kernel)] : Array.Empty<Type>(),
