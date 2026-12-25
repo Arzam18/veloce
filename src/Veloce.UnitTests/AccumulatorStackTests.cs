@@ -1,5 +1,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
 using ChessLite;
 using ChessLite.Parsing;
 using Veloce.Engine;
@@ -28,9 +30,17 @@ public class AccumulatorStackTests
     public async Task VectorKernels_OnBenchAndPerftPositions_MatchScalar()
     {
         await Assert.That(FirstMismatchWithScalar<Vector128Kernel>()).IsNull();
+        if (AdvSimd.Arm64.IsSupported)
+        {
+            await Assert.That(FirstMismatchWithScalar<AdvSimdKernel>()).IsNull();
+        }
         await Assert.That(FirstMismatchWithScalar<Vector256Kernel>()).IsNull();
         await Assert.That(FirstMismatchWithScalar<Vector512Kernel>()).IsNull();
         await Assert.That(FirstMismatchWithScalar<PlatformKernel>()).IsNull();
+        if (AdvSimd.Arm64.IsSupported && !Vector256.IsHardwareAccelerated && !Vector512.IsHardwareAccelerated)
+        {
+            await Assert.That(PlatformKernel.Name).IsEqualTo(nameof(AdvSimdKernel));
+        }
     }
 
     [Test]
@@ -55,6 +65,10 @@ public class AccumulatorStackTests
 
         await Assert.That(UpdateMatchesFromScratch<ScalarKernel>(bias, weights, removed, added)).IsTrue();
         await Assert.That(UpdateMatchesFromScratch<Vector128Kernel>(bias, weights, removed, added)).IsTrue();
+        if (AdvSimd.Arm64.IsSupported)
+        {
+            await Assert.That(UpdateMatchesFromScratch<AdvSimdKernel>(bias, weights, removed, added)).IsTrue();
+        }
         await Assert.That(UpdateMatchesFromScratch<Vector256Kernel>(bias, weights, removed, added)).IsTrue();
         await Assert.That(UpdateMatchesFromScratch<Vector512Kernel>(bias, weights, removed, added)).IsTrue();
         await Assert.That(UpdateMatchesFromScratch<PlatformKernel>(bias, weights, removed, added)).IsTrue();
@@ -71,15 +85,20 @@ public class AccumulatorStackTests
         Array.Fill(weights, weight);
         var expected = (long)Network.HiddenSize * Network.QA * Network.QA * weight;
 
-        long[] dots =
-        [
+        var dots = new List<long>
+        {
             ScalarKernel.ScreluDot(hidden, weights),
             Vector128Kernel.ScreluDot(hidden, weights),
             Vector256Kernel.ScreluDot(hidden, weights),
             Vector512Kernel.ScreluDot(hidden, weights),
             PlatformKernel.ScreluDot(hidden, weights),
-        ];
-        await Assert.That(dots).IsEquivalentTo(Enumerable.Repeat(expected, dots.Length));
+        };
+        if (AdvSimd.Arm64.IsSupported)
+        {
+            dots.Add(AdvSimdKernel.ScreluDot(hidden, weights));
+        }
+
+        await Assert.That(dots).IsEquivalentTo(Enumerable.Repeat(expected, dots.Count));
     }
 
     [Test]
