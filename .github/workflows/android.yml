@@ -1,0 +1,143 @@
+name: Build Veloce Android ARM64 Native AOT
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android.yml'
+      - 'src/**'
+      - 'global.json'
+
+permissions:
+  contents: read
+
+jobs:
+  arm64-tests:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Confirm ARM64 runner and embedded NNUE
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          net='src/Veloce/Evaluation/Networks/default.nnue'
+          test -s "$net"
+          actual_size="$(wc -c < "$net" | tr -d ' ')"
+          test "$actual_size" = 15763520
+          sha256sum "$net"
+
+      - name: Run tests on native ARM64 (including AdvSimd NEON)
+        run: dotnet test --configuration Release
+
+      - name: Smoke-test UCI on native ARM64
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/veloce-arm64-uci.log"
+          printf 'uci\nisready\nquit\n' | dotnet run \
+            --project src/Veloce.Uci/Veloce.Uci.csproj \
+            --configuration Release \
+            --no-restore > "$log"
+          cat "$log"
+          grep -qx 'uciok' "$log"
+          grep -qx 'readyok' "$log"
+
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Install Android NDK r27c
+        shell: bash
+        run: |
+          set -euo pipefail
+          ndk_archive="$RUNNER_TEMP/android-ndk-r27c-linux.zip"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://dl.google.com/android/repository/android-ndk-r27c-linux.zip \
+            --output "$ndk_archive"
+          unzip -q "$ndk_archive" -d "$RUNNER_TEMP"
+          ndk_root="$RUNNER_TEMP/android-ndk-r27c"
+          test -x "$ndk_root/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          echo "ANDROID_NDK_ROOT=$ndk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ndk_root" >> "$GITHUB_ENV"
+          echo "$ndk_root/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Validate embedded NNUE
+        shell: bash
+        run: |
+          set -euo pipefail
+          net='src/Veloce/Evaluation/Networks/default.nnue'
+          if [[ ! -s "$net" ]]; then
+            echo "ERROR: Missing embedded NNUE: $net"
+            echo 'Keep the exact network file in the repository at this path.'
+            exit 1
+          fi
+          actual_size="$(wc -c < "$net" | tr -d ' ')"
+          expected_size=15763520
+          if [[ "$actual_size" != "$expected_size" ]]; then
+            echo "ERROR: $net is $actual_size bytes; this Veloce network layout requires $expected_size bytes."
+            exit 1
+          fi
+          sha256sum "$net"
+
+      - name: Test source and NNUE kernels
+        run: dotnet test --configuration Release
+
+      - name: Publish Android ARM64 Native AOT
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+          echo "Using NDK compiler: $(command -v clang)"
+          clang --version
+          dotnet publish src/Veloce.Uci/Veloce.Uci.csproj \
+            --configuration Release \
+            --runtime linux-bionic-arm64 \
+            --self-contained true \
+            --output publish \
+            -p:PublishAot=true \
+            -p:PublishAotUsingRuntimePack=true \
+            -p:DisableUnsupportedError=true \
+            -p:AndroidApiLevelMin=24
+
+      - name: Validate Android ELF and prepare artifact
+        id: binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_binary='publish/Veloce.Uci'
+          test -x "$source_binary"
+          file "$source_binary"
+          readelf -h "$source_binary" | tee elf-header.txt
+          grep -Eq 'Machine:[[:space:]]+AArch64' elf-header.txt
+          readelf -l "$source_binary" | tee elf-program-headers.txt
+          readelf -d "$source_binary" | tee elf-dynamic-section.txt
+          mkdir -p artifact
+          cp "$source_binary" artifact/veloce-android-arm64-api24
+          chmod +x artifact/veloce-android-arm64-api24
+          sha256sum artifact/veloce-android-arm64-api24 | tee artifact/SHA256SUMS
+          {
+            echo 'Target: linux-bionic-arm64'
+            echo 'Android minimum API: 24'
+            echo 'Build: .NET 11 Native AOT'
+            echo 'NNUE: src/Veloce/Evaluation/Networks/default.nnue'
+          } > artifact/BUILD-INFO.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: veloce-android-arm64-native-aot
+          path: artifact/
+          if-no-files-found: error
