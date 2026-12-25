@@ -1,4 +1,5 @@
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
 
 namespace Veloce.Evaluation.Nnue;
 
@@ -7,6 +8,7 @@ internal readonly struct PlatformKernel : IKernel
     public static string Name =>
         Vector512.IsHardwareAccelerated ? nameof(Vector512Kernel)
         : Vector256.IsHardwareAccelerated ? nameof(Vector256Kernel)
+        : AdvSimd.Arm64.IsSupported ? nameof(AdvSimdKernel)
         : Vector128.IsHardwareAccelerated ? nameof(Vector128Kernel)
         : nameof(ScalarKernel);
 
@@ -19,6 +21,10 @@ internal readonly struct PlatformKernel : IKernel
         else if (Vector256.IsHardwareAccelerated)
         {
             Vector256Kernel.UpdateRows(ref layer, weights, removed, added);
+        }
+        else if (AdvSimd.Arm64.IsSupported)
+        {
+            AdvSimdKernel.UpdateRows(ref layer, weights, removed, added);
         }
         else if (Vector128.IsHardwareAccelerated)
         {
@@ -39,6 +45,10 @@ internal readonly struct PlatformKernel : IKernel
         else if (Vector256.IsHardwareAccelerated)
         {
             Vector256Kernel.SubAdd(source, ref target, removed, added);
+        }
+        else if (AdvSimd.Arm64.IsSupported)
+        {
+            AdvSimdKernel.SubAdd(source, ref target, removed, added);
         }
         else if (Vector128.IsHardwareAccelerated)
         {
@@ -64,6 +74,10 @@ internal readonly struct PlatformKernel : IKernel
         else if (Vector256.IsHardwareAccelerated)
         {
             Vector256Kernel.SubSubAdd(source, ref target, firstRemoved, secondRemoved, added);
+        }
+        else if (AdvSimd.Arm64.IsSupported)
+        {
+            AdvSimdKernel.SubSubAdd(source, ref target, firstRemoved, secondRemoved, added);
         }
         else if (Vector128.IsHardwareAccelerated)
         {
@@ -91,6 +105,10 @@ internal readonly struct PlatformKernel : IKernel
         {
             Vector256Kernel.SubSubAddAdd(source, ref target, firstRemoved, secondRemoved, firstAdded, secondAdded);
         }
+        else if (AdvSimd.Arm64.IsSupported)
+        {
+            AdvSimdKernel.SubSubAddAdd(source, ref target, firstRemoved, secondRemoved, firstAdded, secondAdded);
+        }
         else if (Vector128.IsHardwareAccelerated)
         {
             Vector128Kernel.SubSubAddAdd(source, ref target, firstRemoved, secondRemoved, firstAdded, secondAdded);
@@ -111,6 +129,11 @@ internal readonly struct PlatformKernel : IKernel
         if (Vector256.IsHardwareAccelerated)
         {
             return Vector256Kernel.ScreluDot(hidden, weights);
+        }
+
+        if (AdvSimd.Arm64.IsSupported)
+        {
+            return AdvSimdKernel.ScreluDot(hidden, weights);
         }
 
         if (Vector128.IsHardwareAccelerated)
