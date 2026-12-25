@@ -13,6 +13,14 @@ Prebuilt binaries for Windows, macOS and Linux are attached to each [release](..
 - MultiPV
 - Board representation, move generation and Syzygy probing from [ChessLite](https://www.github.com/kjhickman/ChessLite)
 
+## Android ARM64 Native AOT
+
+The UCI engine can be published as a standalone Android Bionic ARM64 executable with .NET 11 Native AOT. The Android build targets API 24 or later and uses the ARM64 AdvSimd/NEON NNUE kernel when the device reports it as supported. The scalar and portable vector kernels remain available as fallbacks.
+
+Keep the network at `src/Veloce/Evaluation/Networks/default.nnue`; the Android workflow validates the network's expected 15,763,520-byte layout and embeds that exact file into the executable. Run the **Build Veloce Android ARM64 Native AOT** workflow to produce `veloce-android-arm64-api24`. The workflow also runs the kernel/unit tests and a UCI smoke test on a native ARM64 GitHub runner, so the AdvSimd path is exercised on ARM hardware before the cross-compiled artifact is accepted.
+
+The artifact is a command-line UCI executable, not an APK. Copy it into Termux's private executable storage, mark it executable with `chmod +x`, and run it there. Native AOT for Android Bionic supports the `linux-bionic-arm64` RID; it is distinct from the `android-arm64` app RID.
+
 ## Development requirements
 
 - .NET 11 SDK
